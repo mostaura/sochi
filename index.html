@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>22 января, Сочи 🪐 Время желаний</title>
+    <style>
+        /* Вставьте ВЕСЬ CSS из styles.css сюда */
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #388E3C;
+            --danger-color: #f44336;
+            --light-gray: #f5f5f5;
+            --medium-gray: #9E9E9E;
+            --dark-gray: #333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-gray);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            color: var(--dark-gray);
+            font-size: 2.5rem;
+            margin-bottom: 0;
+        }
+
+        /* Экран кинотеатра */
+        .cinema-screen {
+            text-align: center;
+            margin: 0 auto 40px;
+            max-width: 800px;
+        }
+
+        .screen-label {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--dark-gray);
+        }
+
+        .screen {
+            height: 30px;
+            background: linear-gradient(to bottom, #a8a8a8, #7a7a7a);
+            border-radius: 5px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            width: 100%;
+        }
+
+        /* Легенда */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Контейнер мест */
+        .seats-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .seats-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .row-label {
+            font-weight: bold;
+            width: 40px;
+            text-align: center;
+            color: var(--dark-gray);
+        }
+
+        /* Стили мест */
+        .seat {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 3px solid transparent;
+            user-select: none;
+            font-size: 14px;
+        }
+
+        .seat.available {
+            background-color: var(--primary-color);
+        }
+
+        .seat.booked {
+            background-color: var(--medium-gray);
+            cursor: not-allowed;
+        }
+
+        .seat:not(.booked):hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(33, 150, 243, 0.5);
+        }
+
+        /* Элементы управления */
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1rem;
+        }
+
+        .stats p {
+            font-weight: bold;
+        }
+
+        .stats span {
+            color: var(--primary-color);
+            font-weight: normal;
+        }
+
+        /* Футер */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--medium-gray);
+            font-style: italic;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: white;
+            width: 90%;
+            max-width: 500px;
+            margin: 50px auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-header h2 {
+            color: var(--dark-gray);
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--medium-gray);
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            color: var(--danger-color);
+        }
+
+        /* Форма */
+        form {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--dark-gray);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            min-height: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        /* Кнопки */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* Индикатор загрузки */
+        .loading-indicator {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Уведомление */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+            z-index: 1002;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .seat {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9rem;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px auto;
+            }
+            
+            .row:last-child .seat {
+                width: 35px;
+                height: 35px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .row {
+                gap: 10px;
+            }
+            
+            .seat {
+                width: 35px;
+                height: 35px;
+                font-size: 0.8rem;
+            }
+            
+            .legend {
+                gap: 15px;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .row:last-child .seat {
+                width: 30px;
+                height: 30px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>22 января, Сочи 🪐 Время желаний</h1>
+        </header>
+
+        <main>
+            <section class="cinema-screen">
+                <div class="screen-label">ЭКРАН</div>
+                <div class="screen"></div>
+            </section>
+
+            <section class="seats-container" aria-label="Схема расположения мест в кинозале">
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="seat available" aria-hidden="true"></div>
+                        <span>Свободно</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="seat booked" aria-hidden="true"></div>
+                        <span>Забронировано</span>
+                    </div>
+                </div>
+
+                <div class="seats-grid" id="seatsGrid">
+                    <!-- Места будут сгенерированы через JavaScript -->
+                </div>
+            </section>
+
+            <div class="controls">
+                <div class="stats">
+                    <p>Свободных мест: <span id="availableCount">43</span></p>
+                    <p>Забронировано: <span id="bookedCount">0</span></p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Для бронирования кликните на свободное место</p>
+        </footer>
+    </div>
+
+    <!-- Модальное окно для бронирования -->
+    <div id="bookingModal" class="modal" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Бронирование места №<span id="modalSeatNumber"></span></h2>
+                <button id="closeModal" class="close-btn" aria-label="Закрыть окно">
+                    ✕
+                </button>
+            </div>
+            
+            <form id="bookingForm" novalidate>
+                <div class="form-group">
+                    <label for="clientName">Имя и фамилия *</label>
+                    <input type="text" id="clientName" name="clientName" required 
+                           placeholder="Введите имя и фамилию" aria-required="true">
+                    <div class="error-message" id="nameError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="clientPhone">Телефон *</label>
+                    <input type="tel" id="clientPhone" name="clientPhone" required 
+                           placeholder="+7 (___) ___-__-__" aria-required="true">
+                    <div class="error-message" id="phoneError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="agencyName">Название агентства *</label>
+                    <input type="text" id="agencyName" name="agencyName" required
+                           placeholder="Введите название агентства" aria-required="true">
+                    <div class="error-message" id="agencyError"></div>
+                </div>
+                
+                <!-- Скрытое поле для номера места -->
+                <input type="hidden" id="seatNumber" name="seatNumber">
+                
+                <div class="modal-footer">
+                    <button type="button" id="cancelButton" class="btn btn-secondary">
+                        Отмена
+                    </button>
+                    <button type="submit" id="submitButton" class="btn btn-primary">
+                        🎟️ Забронировать
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Индикатор загрузки -->
+    <div id="loadingIndicator" class="loading-indicator" aria-live="polite" aria-hidden="true">
+        <div class="spinner"></div>
+        <p>Отправка данных...</p>
+    </div>
+
+    <!-- Уведомление -->
+    <div id="notification" class="notification" aria-live="assertive" role="alert"></div>
+
+<script>
+    // ========== config.js ==========
+    const CONFIG = {
+        TELEGRAM: {
+            BOT_TOKEN: '8261043606:AAFpr5givSmJuYWqNSVHl2TRImep9SXcGvc',
+            CHAT_ID: -5282697898, // Отрицательный ID группы
+            
+            get API_URL() {
+                return `https://api.telegram.org/bot${this.BOT_TOKEN}/sendMessage`;
+            }
+        },
+        
+        APP: {
+            STORAGE_KEY: 'cinema_booking_data',
+            NOTIFICATION_DURATION: 5000,
+            TELEGRAM_SEND_ENABLED: true
+        }
+    };
+
+    // Принудительно включаем отправку в Telegram
+    CONFIG.APP.TELEGRAM_SEND_ENABLED = true;
+    
+    console.log('✅ Конфигурация загружена');
+    console.log('Токен бота:', CONFIG.TELEGRAM.BOT_TOKEN.substring(0, 10) + '...');
+    console.log('Chat ID:', CONFIG.TELEGRAM.CHAT_ID);
+
+    // ========== telegram-service.js ==========
+    class TelegramService {
+        constructor(config) {
+            this.config = config;
+            this.isEnabled = true; // Всегда включено
+        }
+
+        async sendBookingNotification(bookingData) {
+            if (!this.isEnabled) {
+                console.log('Отправка в Telegram отключена');
+                return { success: true, disabled: true };
+            }
+
+            console.log('Отправка данных в Telegram:', {
+                seatNumber: bookingData.seatNumber,
+                clientName: bookingData.clientName.substring(0, 10) + '...'
+            });
+
+            try {
+                const message = this.formatBookingMessage(bookingData);
+                const apiUrl = `https://api.telegram.org/bot${this.config.TELEGRAM.BOT_TOKEN}/sendMessage`;
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chat_id: this.config.TELEGRAM.CHAT_ID,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.ok) {
+                    console.log('✅ Сообщение отправлено в Telegram');
+                    return { success: true, messageId: data.result.message_id };
+                } else {
+                    console.error('Ошибка Telegram API:', data);
+                    return { 
+                        success: false, 
+                        error: `Код ${data.error_code}: ${data.description}` 
+                    };
+                }
+            } catch (error) {
+                console.error('Ошибка сети при отправке в Telegram:', error);
+                return { 
+                    success: false, 
+                    error: `Ошибка сети: ${error.message}` 
+                };
+            }
+        }
+
+        formatBookingMessage(bookingData) {
+            const { seatNumber, clientName, clientPhone, agencyName, timestamp } = bookingData;
+            
+            const formattedTime = new Date(timestamp).toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            return `🎬 <b>Новая бронь: "22 января, Сочи 🪐 Время желаний"</b>\n\n` +
+                   `• Место: <b>№${seatNumber}</b>\n` +
+                   `• Имя и фамилия: <b>${clientName}</b>\n` +
+                   `• Телефон: <code>${clientPhone}</code>\n` +
+                   `• Агентство: ${agencyName}\n` +
+                   `• Время брони: ${formattedTime}`;
+        }
+    }
+
+    const telegramService = new TelegramService(CONFIG);
+
+    // ========== script.js ==========
+    class CinemaBookingApp {
+        constructor() {
+            this.rowsConfig = [
+                { row: 1, seats: 8 },
+                { row: 2, seats: 8 },
+                { row: 3, seats: 8 },
+                { row: 4, seats: 8 },
+                { row: 5, seats: 11 }
+            ];
+
+            this.state = {
+                seats: [],
+                selectedSeat: null,
+                isModalOpen: false
+            };
+
+            this.elements = {
+                seatsGrid: document.getElementById('seatsGrid'),
+                bookingModal: document.getElementById('bookingModal'),
+                modalOverlay: document.getElementById('modalOverlay'),
+                closeModal: document.getElementById('closeModal'),
+                cancelButton: document.getElementById('cancelButton'),
+                bookingForm: document.getElementById('bookingForm'),
+                modalSeatNumber: document.getElementById('modalSeatNumber'),
+                seatNumberInput: document.getElementById('seatNumber'),
+                clientNameInput: document.getElementById('clientName'),
+                clientPhoneInput: document.getElementById('clientPhone'),
+                agencyNameInput: document.getElementById('agencyName'),
+                loadingIndicator: document.getElementById('loadingIndicator'),
+                notification: document.getElementById('notification'),
+                availableCount: document.getElementById('availableCount'),
+                bookedCount: document.getElementById('bookedCount'),
+                nameError: document.getElementById('nameError'),
+                phoneError: document.getElementById('phoneError'),
+                agencyError: document.getElementById('agencyError')
+            };
+
+            this.init();
+        }
+
+        init() {
+            this.loadFromStorage();
+            this.renderSeats();
+            this.setupEventListeners();
+            this.setupPhoneMask();
+            this.updateStats();
+            
+            // УБРАНО уведомление при загрузке
+        }
+
+        loadFromStorage() {
+            const savedData = localStorage.getItem(CONFIG.APP.STORAGE_KEY);
+            
+            if (savedData) {
+                try {
+                    this.state.seats = JSON.parse(savedData);
+                } catch (error) {
+                    console.error('Ошибка при загрузке данных:', error);
+                    this.generateInitialSeats();
+                }
+            } else {
+                this.generateInitialSeats();
+            }
+        }
+
+        generateInitialSeats() {
+            let seatNumber = 1;
+            this.state.seats = [];
+            
+            this.rowsConfig.forEach(rowConfig => {
+                for (let i = 1; i <= rowConfig.seats; i++) {
+                    this.state.seats.push({
+                        id: seatNumber,
+                        number: seatNumber,
+                        row: rowConfig.row,
+                        status: 'available',
+                        bookedBy: null
+                    });
+                    seatNumber++;
+                }
+            });
+        }
+
+        saveToStorage() {
+            try {
+                localStorage.setItem(CONFIG.APP.STORAGE_KEY, JSON.stringify(this.state.seats));
+            } catch (error) {
+                console.error('Ошибка при сохранении в localStorage:', error);
+            }
+        }
+
+        renderSeats() {
+            this.elements.seatsGrid.innerHTML = '';
+            
+            let currentSeatIndex = 0;
+            
+            this.rowsConfig.forEach(rowConfig => {
+                const rowElement = document.createElement('div');
+                rowElement.className = 'row';
+                
+                const rowLabel = document.createElement('div');
+                rowLabel.className = 'row-label';
+                rowLabel.textContent = `Ряд ${rowConfig.row}`;
+                rowElement.appendChild(rowLabel);
+                
+                if (rowConfig.row === 5) {
+                    rowElement.classList.add('last-row');
+                }
+                
+                for (let i = 0; i < rowConfig.seats; i++) {
+                    const seat = this.state.seats[currentSeatIndex];
+                    const seatElement = this.createSeatElement(seat);
+                    rowElement.appendChild(seatElement);
+                    currentSeatIndex++;
+                }
+                
+                this.elements.seatsGrid.appendChild(rowElement);
+            });
+        }
+
+        createSeatElement(seat) {
+            const seatElement = document.createElement('div');
+            
+            seatElement.className = `seat ${seat.status}`;
+            seatElement.textContent = seat.number;
+            seatElement.dataset.seatId = seat.id;
+            
+            seatElement.setAttribute('role', 'button');
+            seatElement.setAttribute('aria-label', `Место ${seat.number}, ${seat.status === 'available' ? 'свободно' : 'забронировано'}`);
+            seatElement.setAttribute('tabindex', seat.status === 'available' ? '0' : '-1');
+            
+            if (seat.status === 'booked' && seat.bookedBy) {
+                seatElement.setAttribute('title', `Забронировано: ${seat.bookedBy.name}`);
+            }
+            
+            return seatElement;
+        }
+
+        setupEventListeners() {
+            this.elements.seatsGrid.addEventListener('click', (e) => {
+                const seatElement = e.target.closest('.seat');
+                if (!seatElement) return;
+                
+                const seatId = parseInt(seatElement.dataset.seatId);
+                this.handleSeatClick(seatId);
+            });
+
+            this.elements.seatsGrid.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const seatElement = e.target.closest('.seat');
+                    if (!seatElement) return;
+                    
+                    e.preventDefault();
+                    const seatId = parseInt(seatElement.dataset.seatId);
+                    this.handleSeatClick(seatId);
+                }
+            });
+
+            this.elements.modalOverlay.addEventListener('click', () => this.closeModal());
+            this.elements.closeModal.addEventListener('click', () => this.closeModal());
+            this.elements.cancelButton.addEventListener('click', () => this.closeModal());
+
+            this.elements.bookingForm.addEventListener('submit', (e) => this.handleFormSubmit(e));
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this.state.isModalOpen) {
+                    this.closeModal();
+                }
+            });
+
+            this.elements.clientNameInput.addEventListener('input', () => this.validateName());
+            this.elements.clientPhoneInput.addEventListener('input', () => this.validatePhone());
+            this.elements.agencyNameInput.addEventListener('input', () => this.validateAgency());
+        }
+
+        handleSeatClick(seatId) {
+            const seat = this.state.seats.find(s => s.id === seatId);
+            
+            if (!seat || seat.status !== 'available') {
+                return;
+            }
+            
+            this.state.selectedSeat = seat;
+            this.openModal();
+        }
+
+        openModal() {
+            if (!this.state.selectedSeat) return;
+            
+            this.elements.modalSeatNumber.textContent = this.state.selectedSeat.number;
+            this.elements.seatNumberInput.value = this.state.selectedSeat.number;
+            
+            this.elements.bookingForm.reset();
+            this.clearErrors();
+            
+            this.elements.bookingModal.style.display = 'block';
+            this.state.isModalOpen = true;
+            
+            setTimeout(() => {
+                this.elements.clientNameInput.focus();
+            }, 100);
+        }
+
+        closeModal() {
+            this.elements.bookingModal.style.display = 'none';
+            this.state.isModalOpen = false;
+            this.state.selectedSeat = null;
+            
+            const firstAvailableSeat = document.querySelector('.seat.available');
+            if (firstAvailableSeat) {
+                firstAvailableSeat.focus();
+            }
+        }
+
+        setupPhoneMask() {
+            this.elements.clientPhoneInput.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                if (value.startsWith('7') || value.startsWith('8')) {
+                    value = '7' + value.substring(1);
+                } else if (value) {
+                    value = '7' + value;
+                }
+                
+                let formattedValue = '+7';
+                
+                if (value.length > 1) {
+                    formattedValue += ' (' + value.substring(1, 4);
+                }
+                if (value.length >= 5) {
+                    formattedValue += ') ' + value.substring(4, 7);
+                }
+                if (value.length >= 8) {
+                    formattedValue += '-' + value.substring(7, 9);
+                }
+                if (value.length >= 10) {
+                    formattedValue += '-' + value.substring(9, 11);
+                }
+                
+                e.target.value = formattedValue;
+            });
+        }
+
+        async handleFormSubmit(e) {
+            e.preventDefault();
+            
+            if (!this.validateForm()) {
+                return;
+            }
+            
+            this.showLoading(true);
+            
+            try {
+                const bookingData = {
+                    seatNumber: this.state.selectedSeat.number,
+                    clientName: this.elements.clientNameInput.value.trim(),
+                    clientPhone: this.elements.clientPhoneInput.value.trim(),
+                    agencyName: this.elements.agencyNameInput.value.trim(),
+                    timestamp: new Date().toISOString()
+                };
+                
+                console.log('Отправка данных бронирования:', bookingData);
+                
+                const telegramResult = await telegramService.sendBookingNotification(bookingData);
+                
+                console.log('Результат отправки в Telegram:', telegramResult);
+                
+                const seatIndex = this.state.seats.findIndex(s => s.id === this.state.selectedSeat.id);
+                if (seatIndex !== -1) {
+                    this.state.seats[seatIndex].status = 'booked';
+                    this.state.seats[seatIndex].bookedBy = {
+                        name: bookingData.clientName,
+                        phone: bookingData.clientPhone,
+                        agency: bookingData.agencyName,
+                        timestamp: bookingData.timestamp
+                    };
+                    
+                    this.saveToStorage();
+                    this.renderSeats();
+                    this.updateStats();
+                    
+                    // ЕДИНСТВЕННОЕ УВЕДОМЛЕНИЕ ДЛЯ ПОЛЬЗОВАТЕЛЯ
+                    this.showNotification("Место успешно забронировано! Ждём вас 22 января :)");
+                    
+                    this.closeModal();
+                }
+            } catch (error) {
+                console.error('Ошибка при бронировании:', error);
+                // УБРАНО уведомление об ошибке для пользователя
+            } finally {
+                this.showLoading(false);
+            }
+        }
+
+        validateForm() {
+            const isNameValid = this.validateName();
+            const isPhoneValid = this.validatePhone();
+            const isAgencyValid = this.validateAgency();
+            
+            return isNameValid && isPhoneValid && isAgencyValid;
+        }
+
+        validateName() {
+            const name = this.elements.clientNameInput.value.trim();
+            let isValid = true;
+            let errorMessage = '';
+            
+            if (!name) {
+                isValid = false;
+                errorMessage = 'Имя и фамилия обязательны для заполнения';
+            } else if (name.length < 2) {
+                isValid = false;
+                errorMessage = 'Имя и фамилия должны содержать минимум 2 символа';
+            } else if (name.length > 100) {
+                isValid = false;
+                errorMessage = 'Имя и фамилия должны быть не длиннее 100 символов';
+            }
+            
+            this.elements.nameError.textContent = errorMessage;
+            return isValid;
+        }
+
+        validatePhone() {
+            const phone = this.elements.clientPhoneInput.value.trim();
+            let isValid = true;
+            let errorMessage = '';
+            
+            const phoneDigits = phone.replace(/\D/g, '');
+            
+            if (!phone) {
+                isValid = false;
+                errorMessage = 'Телефон обязателен для заполнения';
+            } else if (!phone.startsWith('+7')) {
+                isValid = false;
+                errorMessage = 'Телефон должен начинаться с +7';
+            } else if (phoneDigits.length !== 11) {
+                isValid = false;
+                errorMessage = 'Телефон должен содержать 10 цифр после +7';
+            }
+            
+            this.elements.phoneError.textContent = errorMessage;
+            return isValid;
+        }
+
+        validateAgency() {
+            const agency = this.elements.agencyNameInput.value.trim();
+            let isValid = true;
+            let errorMessage = '';
+            
+            if (!agency) {
+                isValid = false;
+                errorMessage = 'Название агентства обязательно для заполнения';
+            } else if (agency.length < 2) {
+                isValid = false;
+                errorMessage = 'Название агентства должно содержать минимум 2 символа';
+            } else if (agency.length > 100) {
+                isValid = false;
+                errorMessage = 'Название агентства должно быть не длиннее 100 символов';
+            }
+            
+            this.elements.agencyError.textContent = errorMessage;
+            return isValid;
+        }
+
+        clearErrors() {
+            this.elements.nameError.textContent = '';
+            this.elements.phoneError.textContent = '';
+            this.elements.agencyError.textContent = '';
+        }
+
+        updateStats() {
+            const available = this.state.seats.filter(seat => seat.status === 'available').length;
+            const booked = this.state.seats.filter(seat => seat.status === 'booked').length;
+            
+            this.elements.availableCount.textContent = available;
+            this.elements.bookedCount.textContent = booked;
+        }
+
+        showLoading(show) {
+            this.elements.loadingIndicator.style.display = show ? 'flex' : 'none';
+        }
+
+        showNotification(message, type = 'success') {
+            const notification = this.elements.notification;
+            notification.textContent = message;
+            
+            // Всегда зелёный цвет для уведомления о бронировании
+            notification.style.backgroundColor = 'var(--primary-color)';
+            
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, CONFIG.APP.NOTIFICATION_DURATION);
+        }
+    }
+
+    // Инициализация приложения
+    document.addEventListener('DOMContentLoaded', () => {
+        new CinemaBookingApp();
+    });
+</script>
+</body>
+</html>
